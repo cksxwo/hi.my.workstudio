@@ -188,6 +188,7 @@ img { display: block; max-width: 100%; height: auto; }
 
 /* ---------- 모바일 ---------- */
 @media (max-width: 600px) {
+  :root { --cv-spacing: -0.04em; }   /* 모바일 CV 자간 (PC보다 더 좁게) */
   .site-nav { gap: 22px; font-size: .9rem; }
   .cv-section { grid-template-columns: 1fr; gap: 8px; }
 }
