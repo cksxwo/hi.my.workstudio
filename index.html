@@ -15,9 +15,9 @@
      ════════════════════════════════════════════ */
   :root {
     /* ── 색 (연한 회색톤) ── */
-    --bg: #ececec;            /* 페이지 바탕 · 메뉴 화면 · 페이지 이동 막 */
-    --text: #3d3d3d;          /* 진한 글씨 (메뉴 글씨에 마우스 올렸을 때 등) */
-    --sub: #9b9b9b;           /* 연한 글씨 (메뉴 기본 글씨) */
+    --bg: #c9c9c9;            /* 홈페이지 공통 회색 바탕 · 카테고리 화면 · 페이지 이동 막 */
+    --text: #2f2f2f;          /* 진한 글씨 (메뉴 글씨에 마우스 올렸을 때, 닫기 X 버튼) */
+    --sub: #686868;           /* 연한 글씨 (메뉴 기본 글씨) — 회색 바탕에서도 읽히게 */
     --on-image: #f4f4f4;      /* 이미지 위에 놓이는 글씨 (이름 · 메뉴 버튼) */
     --art-from: #e4e4e4;      /* 이미지 불러오기 전 잠깐 보이는 색 (위) */
     --art-to: #bdbdbd;        /*                              (아래) */
@@ -112,16 +112,31 @@
     top: var(--name-top);
   }
   .name {
+    position: relative;
     display: inline-block;
     transform: translateY(-50%);
-    font-family: var(--font-title);
-    font-size: 1.3rem; font-weight: 600; letter-spacing: -.005em; line-height: 1.2;   /* PC */
+    font-family: var(--font);              /* IBM Plex Mono */
+    font-size: 1.3rem; font-weight: 500; letter-spacing: .02em; line-height: 1.2;   /* PC */
     color: var(--on-image); text-shadow: 0 1px 14px rgba(0,0,0,.16);
-    /* 깃털이 모두 가라앉은 뒤 은은하게 서서히 나타남 */
-    opacity: 0; filter: blur(6px);
-    transition: opacity 2.8s ease, filter 2.8s ease;
+    white-space: pre;
   }
-  body.text-in .name { opacity: 1; filter: blur(0); }
+  /* 글자 자리만 미리 잡아두는 투명한 글씨 (깃털 바닥선 계산용 · 타이핑 중 위치가 흔들리지 않게) */
+  .name .ghost { visibility: hidden; }
+  /* 실제로 한 글자씩 타이핑되는 글씨 */
+  .name .typed { position: absolute; left: 0; top: 0; }
+  /* 타이핑 중: 글자 끝의 커서만 깜빡임 */
+  .name .caret {
+    display: inline-block;
+    width: .08em; height: 1.05em; margin-left: .06em;
+    vertical-align: -.12em;
+    background: currentColor;
+    opacity: 0;
+  }
+  /* 커서 선은 타이핑이 끝난 뒤에도 남아서 계속 깜빡임 */
+  body.text-in .name .caret { animation: blink .8s step-end infinite; }   /* 커서 깜빡임 간격 */
+  /* 다 친 뒤: 마지막 점(.)도 함께 깜빡임 */
+  .name .dot { animation: blink 2.5s step-end infinite; }                  /* 점 깜빡임 간격 */
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
   /* 3D 깃털 캔버스 — 두 겹: 이름 뒤쪽 바닥(이름에 가려짐) / 이름 앞쪽 바닥(이름을 가림) */
   .feather-layer {
@@ -174,7 +189,7 @@
   @media (prefers-reduced-motion: reduce) {
     .feather-layer { display: none; }
     .art img { animation: none; }
-    .name, .overlay, .menu-btn { transition: none; }
+    .overlay, .menu-btn { transition: none; }
   }
 </style>
 </head>
@@ -195,7 +210,7 @@
 
   <main class="home">
     <div class="stage">
-      <h1 class="name" id="name">WOO CHANEUN</h1>
+      <h1 class="name" id="name" aria-label="WOO CHANEUN."><span class="ghost" aria-hidden="true">WOO CHANEUN.</span><span class="typed" aria-hidden="true"><span id="typedText"></span><span class="caret"></span></span></h1>
     </div>
   </main>
 
@@ -215,8 +230,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
   /* ── 타이밍 (ms) ── */
-  var NAME_AFTER = 300;    // 마지막 깃털이 가라앉고 이름·오버레이가 나타나기까지
-  var MENU_AFTER = 1600;   // 이름이 나온 뒤 메뉴 버튼이 나타나기까지
+  var NAME_AFTER = 300;    // 마지막 깃털이 가라앉고 오버레이·타이핑이 시작되기까지
+  var TYPE_START = 700;    // 커서가 깜빡이다가 첫 글자를 치기까지
+  var TYPE_SPEED = 150;    // 한 글자 치는 간격 — 모든 글자 동일 (클수록 천천히)
+  var MENU_AFTER = 600;    // 타이핑이 끝나고 메뉴 버튼이 나타나기까지
+
+  /* 타이핑되는 이름 (바꾸면 HTML의 ghost 글씨와 aria-label도 같이 바꿔주세요) */
+  var NAME_TEXT = "WOO CHANEUN.";
 
   /* ── 깃털 설정 ── */
   var FEATHERS = 39;       // 깃털 수
@@ -662,10 +682,38 @@
   }
 
   /* ════════════════ 재생 ════════════════ */
+  /* 한 글자씩 같은 속도로 타이핑 → 끝나면 done() */
+  var typedEl = document.getElementById("typedText");
+  function typeName(done) {
+    var i = 0;
+    typedEl.textContent = "";
+    document.body.classList.add("typing");
+    function next() {
+      if (i >= NAME_TEXT.length) {
+        document.body.classList.remove("typing");
+        document.body.classList.add("typed-done");
+        if (done) done();
+        return;
+      }
+      typedEl.textContent = NAME_TEXT.slice(0, ++i);
+      // 마지막 점은 따로 감싸서 깜빡이게
+      if (i === NAME_TEXT.length && NAME_TEXT.slice(-1) === ".") {
+        typedEl.textContent = NAME_TEXT.slice(0, -1);
+        var dot = document.createElement("span");
+        dot.className = "dot";
+        dot.textContent = ".";
+        typedEl.appendChild(dot);
+      }
+      timers.push(setTimeout(next, TYPE_SPEED));
+    }
+    timers.push(setTimeout(next, TYPE_START));
+  }
+
   function play() {
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
-      document.body.classList.add("text-in", "controls");
+      typedEl.textContent = NAME_TEXT;
+      document.body.classList.add("text-in", "typed-done", "controls");
       return;
     }
 
@@ -679,13 +727,15 @@
     }
     raf = requestAnimationFrame(frame);
 
-    // 깃털이 모두 가라앉은 뒤 → 이름 + 차콜 오버레이 → 메뉴 버튼
+    // 깃털이 모두 가라앉은 뒤 → 차콜 오버레이 + 커서 깜빡임 → 이름 타이핑 → 메뉴 버튼
     var landed = F3 ? F3.lastLand : 0;
     timers.push(setTimeout(function () {
       document.body.classList.add("text-in");
       updateContrast();
+      typeName(function () {
+        timers.push(setTimeout(function () { document.body.classList.add("controls"); }, MENU_AFTER));
+      });
     }, landed + NAME_AFTER));
-    timers.push(setTimeout(function () { document.body.classList.add("controls"); }, landed + NAME_AFTER + MENU_AFTER));
   }
 
   /* ── 메뉴 열기/닫기 ── */
