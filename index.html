@@ -8,13 +8,27 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@300;400;500&amp;family=Nanum+Gothic+Coding:wght@400;700&amp;display=swap">
 <style>
+  /* ════════════════════════════════════════════
+     ▶ 색·글씨체는 여기 :root 한 곳에서 모두 바꿉니다
+     ════════════════════════════════════════════ */
   :root {
-    --bg: #f3f5f6;
-    --text: #1c1e20;
-    --sub: #84898c;
-    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    /* ── 색 (연한 회색톤) ── */
+    --bg: #ececec;            /* 페이지 바탕 · 메뉴 화면 · 페이지 이동 막 */
+    --text: #3d3d3d;          /* 진한 글씨 (메뉴 글씨에 마우스 올렸을 때 등) */
+    --sub: #9b9b9b;           /* 연한 글씨 (메뉴 기본 글씨) */
+    --on-image: #f4f4f4;      /* 이미지 위에 놓이는 글씨 (이름 · 메뉴 버튼 · replay) */
+    --label: #6b6b6b;         /* 깃털 위 메뉴 글씨 (CV · Artwork · Exhibition) */
+    --art-from: #e4e4e4;      /* 이미지 불러오기 전 잠깐 보이는 색 (위) */
+    --art-to: #bdbdbd;        /*                              (아래) */
+    --art-filter: none;       /* 대표 이미지 톤. 예) grayscale(.25) 로 바꾸면 사진도 살짝 회색빛 */
+
+    /* ── 글씨체 ── */
+    /* 큰 제목: 굵은 산세리프 (영문 Inter, 한글 Pretendard) */
+    --font-title: "Inter", "Pretendard Variable", Pretendard, "Helvetica Neue", Arial, sans-serif;
+    /* 본문: 고정폭 타자기풍 (영문 IBM Plex Mono, 한글 나눔고딕코딩) */
+    --font: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
     box-sizing: border-box;
   }
   html { height: 100%; }
@@ -36,7 +50,7 @@
     top: calc(24px + env(safe-area-inset-top, 0px)); left: 50%;
     width: 44px; height: 44px; transform: translateX(-50%);
     background: none; border: 0; cursor: pointer;
-    color: #fff; filter: drop-shadow(0 0 8px rgba(0,0,0,.25));   /* 이미지 위라 흰색 */
+    color: var(--on-image); filter: drop-shadow(0 0 8px rgba(0,0,0,.25));   /* 이미지 위 */
     opacity: 0; transition: opacity 1.6s ease, color .6s ease;
   }
   body.controls .menu-btn { opacity: 1; }   /* 깃털이 모두 착지한 뒤 등장 */
@@ -74,7 +88,7 @@
   body.menu-open .menu li:nth-child(4) { transition-delay: .36s; }
   .menu a {
     display: inline-block; padding: 9px 0;
-    font-size: 1.3rem; font-weight: 300; letter-spacing: .08em;   /* PC */
+    font-size: 1.15rem; font-weight: 400; letter-spacing: .04em;   /* PC */
     color: var(--sub); transition: color .3s;
   }
   .menu a:hover, .menu a:focus-visible { color: var(--text); outline: none; }
@@ -90,13 +104,13 @@
     position: absolute; left: 5%; right: 5%;
     top: calc((46px + env(safe-area-inset-top, 0px) + 100% - 57px - env(safe-area-inset-bottom, 0px)) / 2);
   }
-  /* 이름: 클래식한 세리프 (Times 계열, 없는 기기는 같은 모양의 Tinos로) */
+  /* 이름: 큰 제목 글씨체 (굵은 산세리프) */
   .name {
     display: inline-block;
     transform: translateY(-50%);           /* 이름 가운데가 기준선에 오게 */
-    font-family: "Times New Roman", Times, "Tinos", serif;
-    font-size: 1.3rem; font-weight: 400; letter-spacing: .03em; line-height: 1.2;   /* PC */
-    color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,.16);
+    font-family: var(--font-title);
+    font-size: 1.3rem; font-weight: 600; letter-spacing: -.005em; line-height: 1.2;   /* PC */
+    color: var(--on-image); text-shadow: 0 1px 14px rgba(0,0,0,.16);
     /* 떨어지지 않고 은은하게 서서히 나타남 */
     opacity: 0; filter: blur(6px);
     transition: opacity 2.8s ease, filter 2.8s ease;
@@ -118,15 +132,15 @@
   .feather-link {
     position: absolute; left: 0; top: 0; height: 44px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 300; letter-spacing: .08em;
-    color: #5b6064;                 /* 연한 차콜 */
+    font-size: 13px; font-weight: 400; letter-spacing: .04em;
+    color: var(--label);
     mix-blend-mode: multiply;       /* 깃털 결 위에 스며든 듯하게 */
     opacity: 0; pointer-events: none;
     transition: opacity 1.6s ease, color .3s ease;   /* 은은하게 나타남 */
   }
   .feather-link.on { opacity: 1; pointer-events: auto; cursor: pointer; }
   .feather-link span { white-space: nowrap; font-family: var(--font); }
-  .feather-link:hover, .feather-link:focus-visible { color: #1c1e20; }
+  .feather-link:hover, .feather-link:focus-visible { color: var(--text); }
   .feather-link:focus-visible { outline: none; }
 
   /* 페이지 이동 시 부드럽게 덮이는 막 */
@@ -142,9 +156,9 @@
     position: fixed; inset: 0; z-index: 0;
     overflow: hidden;
     pointer-events: none;
-    background: linear-gradient(135deg, #d9dfe3, #9fabb2);   /* 이미지 불러오기 전 잠깐 보이는 색 */
+    background: linear-gradient(135deg, var(--art-from), var(--art-to));   /* 이미지 불러오기 전 잠깐 보이는 색 */
   }
-  .art picture { display: block; width: 100%; height: 100%; }
+  .art picture { display: block; width: 100%; height: 100%; filter: var(--art-filter); }
   .art img {
     width: 100%; height: 100%; object-fit: cover; display: block;
     opacity: 0; filter: blur(12px); transform: scale(1.06);
@@ -156,8 +170,8 @@
     position: fixed; left: 50%; z-index: 5;
     bottom: calc(44px + env(safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
-    font: inherit; font-size: 1rem;
-    color: rgba(255,255,255,.9); text-shadow: 0 0 14px rgba(0,0,0,.28);
+    font: inherit; font-size: .9rem;
+    color: var(--on-image); text-shadow: 0 0 14px rgba(0,0,0,.28);
     background: none; border: 0;
     cursor: pointer; padding: 4px 2px;
     opacity: 0; pointer-events: none;
@@ -165,11 +179,10 @@
   }
   body.controls #replay { opacity: 1; pointer-events: auto; }   /* 메뉴 버튼과 함께 등장 */
   #replay:hover, #replay:focus-visible { color: #fff; outline: none; }
-
   /* 모바일 */
   @media (max-width: 600px) {
     .name { font-size: .95rem; }       /* 모바일 이름 크기 */
-    .menu a { font-size: 1.1rem; }
+    .menu a { font-size: 1rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -421,7 +434,7 @@
     var camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
     camera.position.set(0, 0, 20);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xe1e6e9, 0.95));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xe4e4e4, 0.95));   // 깃털 그림자도 푸른기 없는 회색으로
     var sun = new THREE.DirectionalLight(0xffffff, 0.95);
     sun.position.set(-4, 9, 5);
     scene.add(sun);
