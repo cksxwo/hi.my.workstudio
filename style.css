@@ -1,16 +1,24 @@
 /* ---------- 폰트 ---------- */
+/* 큰 제목: Inter(영문) + Pretendard(한글) / 본문: IBM Plex Mono(영문) + 나눔고딕코딩(한글) */
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500&family=Nanum+Gothic+Coding:wght@400;700&display=swap');
 
+/* ════════════════════════════════════════════
+   ▶ 색·글씨체는 여기 :root 한 곳에서 모두 바꿉니다
+     (index.html의 :root와 같은 값으로 맞춰두었어요)
+   ════════════════════════════════════════════ */
 :root {
-  --bg: #f3f5f6;     /* 쿨톤 미색 */
-  --text: #1c1e20;
-  --sub: #84898c;
-  --line: #d9dde0;
-  --placeholder: #e6e9eb;
+  /* ── 색 (회색 통일) ── */
+  --bg: #c9c9c9;            /* 홈페이지 공통 회색 바탕 */
+  --text: #2f2f2f;          /* 진한 글씨 */
+  --sub: #686868;           /* 연한 글씨 (메뉴 · 연도 · 캡션 등) */
+  --line: #b3b3b3;          /* 구분선 */
+  --placeholder: #bcbcbc;   /* 이미지 불러오기 전 자리 색 */
 
-  /* 영문·한글 모두 Pretendard */
-  --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --weight: 200; /* 본문 굵기: 100 가장 얇음 · 200 · 300 */
+  /* ── 글씨체 ── */
+  --font-title: "Inter", "Pretendard", "Helvetica Neue", Arial, sans-serif;               /* 큰 제목 */
+  --font: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace; /* 본문 */
+  --weight: 300; /* 본문 굵기: 300 얇게 · 400 보통 · 500 조금 굵게 (한글은 400 고정) */
 
   --cv-size: 13px; /* CV 문구 크기: 더 작게 12px · 더 크게 14px */
 }
@@ -46,8 +54,9 @@ img { display: block; max-width: 100%; height: auto; }
   display: flex;
   gap: 32px;
   list-style: none;
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 400;
+  letter-spacing: .04em;
 }
 .site-nav a {
   color: var(--sub);
@@ -72,8 +81,9 @@ img { display: block; max-width: 100%; height: auto; }
   padding: 0 5% 100px;
 }
 .home h1 {
+  font-family: var(--font-title);
   font-size: clamp(1.6rem, 4.2vw, 2.8rem);
-  font-weight: 300;
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
   margin-bottom: 14px;
@@ -83,9 +93,10 @@ img { display: block; max-width: 100%; height: auto; }
 /* ---------- 공통 페이지 영역 ---------- */
 .page { max-width: 1100px; margin: 0 auto; padding: 48px 5% 120px; }
 .page-title {
+  font-family: var(--font-title);
   font-size: 1.6rem;
-  font-weight: 400;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   margin-bottom: 56px;
 }
 
@@ -123,7 +134,7 @@ img { display: block; max-width: 100%; height: auto; }
 .artwork-grid figure { break-inside: avoid; margin-bottom: 28px; }
 .artwork-grid figcaption {
   margin-top: 10px;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   color: var(--sub);
 }
 
@@ -141,34 +152,41 @@ img { display: block; max-width: 100%; height: auto; }
   transition: opacity 0.25s;
 }
 .poster:hover img { opacity: 0.8; }
-.poster h3 { margin-top: 14px; font-size: 1.05rem; font-weight: 400; }
-.poster span { font-size: 0.9rem; color: var(--sub); }
+.poster h3 {
+  margin-top: 14px;
+  font-family: var(--font-title);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.poster span { font-size: 0.85rem; color: var(--sub); }
 
 /* ---------- Exhibition 상세 ---------- */
 .back-link {
   display: inline-block;
   margin-bottom: 36px;
-  font-size: 1rem;
+  font-size: 0.95rem;
   color: var(--sub);
 }
 .back-link:hover { color: var(--text); }
 .ex-title {
+  font-family: var(--font-title);
   font-size: 2rem;
-  font-weight: 400;
-  letter-spacing: 0.01em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
   margin-bottom: 8px;
 }
-.ex-meta { color: var(--sub); font-size: 0.95rem; margin-bottom: 56px; }
-.ex-text { max-width: 680px; margin-bottom: 80px; }
+.ex-meta { color: var(--sub); font-size: 0.9rem; margin-bottom: 56px; }
+.ex-text { max-width: 680px; margin-bottom: 80px; font-size: 0.95rem; }
 .ex-text p { margin-bottom: 1.4em; }
 .ex-gallery { display: grid; gap: 24px; }
 .ex-gallery img { width: 100%; }
 
 /* ---------- 하단 ---------- */
-.site-footer { padding: 36px 5%; font-size: 0.9rem; color: var(--sub); }
+.site-footer { padding: 36px 5%; font-size: 0.85rem; color: var(--sub); }
 
 /* ---------- 모바일 ---------- */
 @media (max-width: 600px) {
-  .site-nav { gap: 22px; }
+  .site-nav { gap: 22px; font-size: .9rem; }
   .cv-section { grid-template-columns: 1fr; gap: 8px; }
 }
