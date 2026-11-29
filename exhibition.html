@@ -9,20 +9,11 @@ permalink: /exhibition.html
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Exhibition | hi my workstudio</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="style.css">
   <style>
-    /* ── 기본 설정 (style.css가 없어도 메인홈과 같은 모습이 되도록) ── */
-    :root {
-      --bg: #f3f5f6; --text: #1c1e20; --sub: #84898c; --placeholder: #e6e9eb;
-      --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    }
+    /* ── 색·글씨체·바탕은 style.css의 :root를 그대로 따름 (여기서 따로 정하지 않음) ── */
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: var(--font); font-weight: 300;
-      background: var(--bg); color: var(--text);
-      line-height: 1.7; -webkit-font-smoothing: antialiased;
-    }
+    body { line-height: 1.7; -webkit-font-smoothing: antialiased; }
     a { color: inherit; text-decoration: none; }
     img { display: block; max-width: 100%; }
     .page { max-width: 1100px; margin: 0 auto; padding-left: 5%; padding-right: 5%; padding-bottom: 120px; }
@@ -79,7 +70,7 @@ permalink: /exhibition.html
     body.menu-open .menu li:nth-child(4) { transition-delay: .36s; }
     .menu a {
       display: inline-block; padding: 9px 0;
-      font-size: 1.3rem; font-weight: 300; letter-spacing: .08em;
+      font-size: 1.15rem; font-weight: 400; letter-spacing: .04em;   /* 메인홈 카테고리와 동일 */
       color: var(--sub); transition: color .3s;
     }
     .menu a:hover, .menu a:focus-visible, .menu a.active { color: var(--text); outline: none; }
@@ -116,11 +107,11 @@ permalink: /exhibition.html
     .map { display: block; width: 100%; height: auto; overflow: visible; }
 
     /* 지도: 테두리 선으로만 (서울 외곽선은 조금 진하게, 구 경계는 가늘게) */
-    .gu { fill: none; stroke: #c3cacf; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .gu { fill: none; stroke: #a6a6a6; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
     /* 한강: 조금 두꺼운 선 하나 */
-    .river { fill: none; stroke: #bcc3c8; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-    .river.thin { stroke: #c3cacf; stroke-width: 1; }   /* 여의도 샛강: 구 경계와 같은 얇은 선 */
-    .seoul { fill: none; stroke: #b2babf; stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .river { fill: none; stroke: #9c9c9c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .river.thin { stroke: #a6a6a6; stroke-width: 1; }   /* 여의도 샛강: 구 경계와 같은 얇은 선 */
+    .seoul { fill: none; stroke: #8e8e8e; stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
     /* 은은하게 빛나는 흰 점 */
     .spot { cursor: pointer; outline: none; }
@@ -145,7 +136,7 @@ permalink: /exhibition.html
     .pop-img {
       position: relative; display: block; width: 100%;
       border: 0; padding: 0; background: var(--placeholder); cursor: pointer;
-      box-shadow: 0 12px 30px rgba(40,48,54,.12);
+      box-shadow: 0 12px 30px rgba(40,40,42,.16);
     }
     .pop-img:focus { outline: none; }
     /* 내용이 없는 전시: 포스터만 보여주고 화살표·이동 없음 */
@@ -173,7 +164,7 @@ permalink: /exhibition.html
     }
 
     @media (max-width: 600px) {
-      .menu a { font-size: 1.1rem; }
+      .menu a { font-size: 1rem; }
       .page { padding-left: 3%; padding-right: 3%; }
       .page-title { font-size: 1.3rem; top: calc(82px + env(safe-area-inset-top, 0px)); }
       .map-sec { padding: 120px 0 60px; }
@@ -207,9 +198,9 @@ permalink: /exhibition.html
         <svg class="map" viewBox="16 40 700 622" role="img" aria-label="서울 전시 지도">
           <defs>
             <radialGradient id="shade">
-              <stop offset="0%" stop-color="#7d878e" stop-opacity=".30"/>
-              <stop offset="55%" stop-color="#7d878e" stop-opacity=".12"/>
-              <stop offset="100%" stop-color="#7d878e" stop-opacity="0"/>
+              <stop offset="0%" stop-color="#6a6a6a" stop-opacity=".30"/>
+              <stop offset="55%" stop-color="#6a6a6a" stop-opacity=".12"/>
+              <stop offset="100%" stop-color="#6a6a6a" stop-opacity="0"/>
             </radialGradient>
             <radialGradient id="glow">
               <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
