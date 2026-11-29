@@ -5,21 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>CV | hi my workstudio</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos&amp;display=swap">
   <link rel="stylesheet" href="style.css">
   <style>
-    /* ── 기본 설정 (style.css가 없어도 메인홈과 같은 모습이 되도록) ── */
-    :root {
-      --bg: #f3f5f6; --text: #1c1e20; --sub: #84898c; --placeholder: #e6e9eb;
-      --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    }
+    /* ── 색·글씨체·바탕은 style.css의 :root를 그대로 따름 (여기서 따로 정하지 않음) ── */
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: var(--font); font-weight: 300;
-      background: var(--bg); color: var(--text);
-      line-height: 1.7; -webkit-font-smoothing: antialiased;
-    }
+    body { line-height: 1.7; -webkit-font-smoothing: antialiased; }
     a { color: inherit; text-decoration: none; }
     img { display: block; max-width: 100%; }
     .page { max-width: 1100px; margin: 0 auto; padding-left: 5%; padding-right: 5%; padding-bottom: 120px; }
@@ -73,7 +63,7 @@
     body.menu-open .menu li:nth-child(4) { transition-delay: .36s; }
     .menu a {
       display: inline-block; padding: 9px 0;
-      font-size: 1.3rem; font-weight: 300; letter-spacing: .08em;
+      font-size: 1.15rem; font-weight: 400; letter-spacing: .04em;   /* 메인홈 카테고리와 동일 */
       color: var(--sub); transition: color .3s;
     }
     .menu a:hover, .menu a:focus-visible, .menu a.active { color: var(--text); outline: none; }
@@ -88,10 +78,10 @@
 
     /* ── CV ── */
     .page { padding-top: calc(96px + env(safe-area-inset-top, 0px)); }
-    /* 이름: 메인홈의 WOO CHANEUN과 같은 글꼴·크기 */
+    /* 이름: 메인홈의 WOO CHANEUN과 같은 글꼴·크기 (IBM Plex Mono) */
     .page-title {
-      font-family: "Times New Roman", Times, "Tinos", serif;
-      font-size: 1.3rem; font-weight: 400; letter-spacing: .03em; line-height: 1.4;
+      font-family: var(--font);
+      font-size: 1.3rem; font-weight: 500; letter-spacing: .02em; line-height: 1.4;
       margin-bottom: 56px;
     }
     .cv-section {
@@ -124,7 +114,7 @@
     }
 
     @media (max-width: 600px) {
-      .menu a { font-size: 1.1rem; }
+      .menu a { font-size: 1rem; }
       .page { padding-top: calc(84px + env(safe-area-inset-top, 0px)); }
       .page-title { font-size: 1.05rem; margin-bottom: 40px; }
       .cv-section { grid-template-columns: 1fr; }
