@@ -88,8 +88,9 @@
       display: grid; grid-template-columns: 160px 1fr; column-gap: 24px; row-gap: 0;
       padding: 0 0 36px;
       font-size: var(--cv-size, 13px); line-height: 1.5;
+      letter-spacing: var(--cv-spacing, 0);   /* CV 자간: style.css의 --cv-spacing에서 조절 */
     }
-    .cv-section h2 { font-size: 1em; color: var(--sub); font-weight: 400; letter-spacing: .02em; }
+    .cv-section h2 { font-size: 1em; color: var(--sub); font-weight: 400; letter-spacing: var(--cv-spacing, 0); }
     .cv-section ul { list-style: none; grid-column: 2; }            /* 국문·영문 목록 모두 오른쪽 칸에 */
     .cv-section h2 { grid-column: 1; grid-row: 1 / span 10; }
     .cv-section ul + ul { margin-top: 1.6em; }
@@ -102,10 +103,11 @@
       list-style: none; margin-top: 72px;   /* CV 목록과의 간격 */
       display: flex; flex-direction: column; gap: 4px;   /* 인스타그램–메일 사이 간격 */
       font-size: var(--cv-size, 13px);
+      letter-spacing: var(--cv-spacing, 0);
     }
     .contact a {
       display: inline-flex; align-items: center; gap: 9px;
-      color: var(--sub); letter-spacing: .02em; transition: color .3s;
+      color: var(--sub); letter-spacing: var(--cv-spacing, 0); transition: color .3s;
     }
     .contact a:hover, .contact a:focus-visible { color: var(--text); outline: none; }
     .contact svg {
