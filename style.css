@@ -20,7 +20,8 @@
   --font: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace; /* 본문 */
   --weight: 300; /* 본문 굵기: 300 얇게 · 400 보통 · 500 조금 굵게 (한글은 400 고정) */
 
-  --cv-size: 13px; /* CV 문구 크기: 더 작게 12px · 더 크게 14px */
+  --cv-size: 12.5px; /* CV 문구 크기 (원래 13px): 더 작게 12px · 더 크게 13px */
+  --cv-spacing: -0.02em; /* CV 자간 (원래 약 0.01em): 더 좁게 -0.04em · 원래대로 0.01em */
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
