@@ -103,6 +103,7 @@
     font-size: var(--tfs);
     font-weight: 300; line-height: 1.2; letter-spacing: -0.01em;
     transform: translateY(-50%);           /* 타이틀 가운데가 기준선에 오게 */
+    visibility: hidden;                    /* 문구는 숨기고 자리만 남겨 깃털 위치를 유지 */
   }
   /* 문구: 떨어지지 않고 은은하게 서서히 나타남 */
   .ch {
@@ -171,7 +172,8 @@
     filter: blur(12px); transform: scale(1.06);
     transition: filter 2.8s ease, transform 3.8s cubic-bezier(.22,.61,.36,1);
   }
-  .art-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .art-media picture { display: block; width: 100%; height: 100%; }
+  .art-media img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
   body.shown .art { opacity: 1; }
   body.shown .art-media { filter: none; transform: none; }
 
@@ -194,16 +196,6 @@
   @media (max-width: 600px) {
     .home p { font-size: .95rem; margin-top: 16px; }    /* 모바일 이름 크기·타이틀과 간격 */
     .menu a { font-size: 1.1rem; }                       /* 모바일 메뉴 글씨는 그대로 */
-    /* 모바일 크기에서만: 가로 이미지를 시계 반대 방향으로 90° 돌려 세로 화면을 채움 */
-    .art-media { position: relative; }
-    .art-media img {
-      position: absolute; left: 50%; top: 50%;
-      width: 100vh; height: 100vw;          /* 돌리기 전 기준: 가로=화면 높이, 세로=화면 폭 */
-      width: 100dvh;
-      max-width: none;
-      transform: translate(-50%, -50%) rotate(-90deg);
-      object-fit: cover;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -241,7 +233,12 @@
   <div class="veil" aria-hidden="true"></div>
 
   <div class="art">
-    <div class="art-media"><img src="images/home.jpg" alt="대표 작품"></div>
+    <div class="art-media">
+      <picture>
+        <source media="(max-width: 600px)" srcset="images/home-mobile.jpg">
+        <img src="images/home-pc.jpg" alt="대표 작품">
+      </picture>
+    </div>
   </div>
 
   <button id="replay" type="button">replay</button>
@@ -571,330 +568,4 @@
         type: type, len: rand(lr[0], lr[1]), D: D,
         delay: rand(0, Math.max(6700 - D, 0)),
         x: loose ? rand(M, w - M) : clusters[Math.floor(Math.random() * clusters.length)] + gauss() * w * 0.07,
-        front: Math.random() < 0.5
-      });
-    }
-
-    // 메뉴 깃털: 자리·앞뒤·내려앉는 시간 모두 매번 무작위.
-    // 글씨가 타이틀과 겹치지 않도록: 타이틀 양옆이면 바닥에, 타이틀 가로 범위 안이면 글자 위에 얹힘
-    var navTypes = shuffle(["standard", "contour", "flight"]);
-    var navLens = { standard: [1.2, 1.4], contour: [1.05, 1.25], flight: [1.4, 1.55] };
-    var minDx = (w - 2 * M) * 0.18;
-    var picked = null;
-    for (var tries = 0; tries < 400; tries++) {
-      var cand = NAV.map(function (n, k) {
-        var nt = navTypes[k];
-        return { type: nt, len: rand(navLens[nt][0], navLens[nt][1]), x: rand(M, w - M), front: Math.random() < 0.6 };
-      });
-      var ok = true;
-      for (var p1 = 0; p1 < 3 && ok; p1++)
-        for (var p2 = p1 + 1; p2 < 3 && ok; p2++)
-          if (Math.abs(cand[p1].x - cand[p2].x) < minDx) ok = false;
-      picked = cand;
-      if (ok) break;
-    }
-    // 글씨 폭(대략)까지 고려해 타이틀과 가로로 겹치면 글자 위로 올림
-    picked.forEach(function (o) {
-      var lw = NAV[picked.indexOf(o)].label.length * 9.6 + 24;
-      if (o.x + lw / 2 > r.left - 10 && o.x - lw / 2 < r.right + 10) { o.onTop = true; o.front = true; }
-    });
-    picked.forEach(function (o, k) {
-      o.nav = k; o.D = rand(3800, 4600);
-      o.delay = rand(4700, 7400) - o.D;
-      list.push(o);
-    });
-
-    // 먼저 내려앉은 깃털이 아래에 깔리도록 착지 순서대로 쌓음
-    list.sort(function (a, b) { return (a.delay + a.D) - (b.delay + b.D); });
-
-    list.forEach(function (o, idx) {
-      var isNav = o.nav !== undefined;
-      var P = pose(o, isNav);
-      var stack = o.front ? stackFront : stackBack;
-      var b0 = bin(P.px - P.halfX * 0.85), b1 = bin(P.px + P.halfX * 0.85), base = 0, j;
-      for (j = b0; j <= b1; j++) base = Math.max(base, stack[j]);
-      base = Math.min(base, (o.front ? MAX_FRONT : MAX_BACK) * rand(0.6, 1));
-      // 깃털 아래쪽이 바닥선(또는 아래 깃털 위)에 닿고, 조금씩 파묻히며 놓임
-      // 바닥에 놓인 깃털은 아래쪽이 바닥선에 확실히 닿게(살짝 눌린 듯), 위 깃털은 아래 깃털 사이로 파묻힘
-      var sink = base > 0 ? rand(0.3, 0.7) * P.halfY * 2 : rand(0.3, 0.6) * P.halfY;
-      var depthOff = o.front ? rand(0, 3) : -rand(0, 2);
-      var py = groundPx + depthOff - base - P.halfY + sink;
-      // 앞쪽 깃털은 윗부분이 글자 아랫부분까지만 올라오게
-      if (o.front && !o.onTop) py = Math.max(py, groundPx - MAX_FRONT - xH * 0.15 + P.halfY);
-      if (o.onTop) py = Math.min(py, capPx - P.halfY - 6);        // 글자 윗선 위에 얹혀 글씨가 타이틀 위로 보이게
-      for (j = b0; j <= b1; j++) {
-        var shape = 1 - Math.abs((j - (b0 + b1) / 2) / ((b1 - b0) / 2 + 1)) * 0.7;   // 가운데가 봉긋하게
-        stack[j] = Math.max(stack[j], base + P.halfY * 2 * rand(0.1, 0.28) * shape);
-      }
-
-      var land = toWorld(P.px, py, P.z);
-      var top = toWorld(P.px, -o.len * P.ppu, P.z);
-      var minX = toWorld(Math.min(M + P.halfX, w / 2), 0, P.z).x;
-      var maxX = toWorld(Math.max(w - M - P.halfX, w / 2), 0, P.z).x;
-      var amp = Math.min(rand(0.35, 0.8), (maxX - minX) * 0.25);
-      var x0 = Math.min(Math.max(land.x + rand(-1.6, 1.6), minX + amp), maxX - amp);
-
-      var geo = new THREE.PlaneGeometry(o.len * P.T.aspect, o.len, 6, 24);
-      var mesh = new THREE.Mesh(geo, isNav ? P.T.navMat : P.T.mat);
-      mesh.rotation.order = "YXZ";
-      mesh.visible = false;
-      mesh.renderOrder = idx;                                    // 나중에 내려앉은 깃털이 위에
-      F3.scene.add(mesh);
-      F3.items.push({
-        mesh: mesh, base: Float32Array.from(geo.attributes.position.array), len: o.len, aspect: P.T.aspect,
-        layer: o.front ? "front" : "back",
-        nav: isNav ? o.nav : -1, link: isNav ? F3.links[o.nav] : null,
-        landX: land.x, landY: land.y, z: P.z,
-        x0: x0, minX: minX, maxX: maxX,
-        y0: top.y + rand(0, 1.5),
-        D: o.D, delay: o.delay,
-        amp: amp,
-        freq: rand(0.0004, 0.0006),
-        ph: rand(0, 6.28),
-        roll0: rand(-0.5, 0.5),
-        yaw0: rand(-1, 1),
-        spin: rand(-0.0003, 0.0003),
-        pitch0: rand(0.5, 1.0),
-        restPitch: P.restPitch, restRoll: P.restRoll, restYaw: P.restYaw,
-        cup: rand(0.04, 0.08),
-        bend: rand(0.04, 0.1),
-        flut: rand(0.015, 0.03),
-        settled: false, curY: 0, hover: 0, hoverTo: 0, flyAt: 0
-      });
-    });
-
-    F3.lastLand = F3.items.reduce(function (m, F) { return Math.max(m, F.delay + F.D); }, 0);
-
-    // 글씨에 마우스를 올리면 깃털이 살짝 떠오름
-    F3.items.forEach(function (F) {
-      if (!F.link) return;
-      F.link.onmouseenter = F.link.onfocus = function () { F.hoverTo = 1; };
-      F.link.onmouseleave = F.link.onblur = function () { F.hoverTo = 0; };
-      F.link.onclick = function (e) {
-        e.preventDefault();
-        F.flyAt = performance.now();
-        goTo(F.link.href);
-      };
-    });
-  }
-
-  function smooth(a, b, x) { var t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); }
-  function mix(a, b, k) { return a + (b - a) * k; }
-
-  /* 배경 밝기에 맞춰 깃털 밝기를 자동 조절
-     밝은 배경: 은은한 회색 음영으로 형태를 드러냄 / 어둡거나 색 있는 배경: 더 하얗게 */
-  function lum(r, g, b) { return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; }
-  function pageLum() {
-    var bg = getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g);
-    return bg ? lum(+bg[0], +bg[1], +bg[2]) : 0.95;
-  }
-  function artLum() {
-    var media = document.querySelector(".art-media");
-    var img = media && media.querySelector("img");
-    if (img && img.complete && img.naturalWidth) {
-      try {
-        // 깃털이 놓이는 가운데 띠 부분만 작게 샘플링
-        var c = document.createElement("canvas"); c.width = 48; c.height = 16;
-        var g = c.getContext("2d");
-        var iw = img.naturalWidth, ih = img.naturalHeight;
-        g.drawImage(img, 0, ih * 0.35, iw, ih * 0.35, 0, 0, 48, 16);
-        var d = g.getImageData(0, 0, 48, 16).data, sum = 0;
-        for (var i = 0; i < d.length; i += 4) sum += lum(d[i], d[i + 1], d[i + 2]);
-        return sum / (d.length / 4);
-      } catch (e) { /* 다른 도메인 이미지면 아래 기본값 */ }
-    }
-    var cols = media ? getComputedStyle(media).backgroundImage.match(/rgba?\([^)]+\)/g) : null;
-    if (cols && cols.length) {
-      var t = 0;
-      cols.forEach(function (c) { var n = c.match(/\d+(\.\d+)?/g); t += lum(+n[0], +n[1], +n[2]); });
-      return t / cols.length;
-    }
-    return 0.6;
-  }
-  function contrastFor(L) { return Math.min(Math.max((0.95 - L) * 1.7, 0.22), 0.65); }
-  var emisNow = 0.22, emisArt = null, leaveAt = 0;
-
-  var vA = null, vB = null;
-  function placeLink(F) {
-    if (!vA) { vA = new THREE.Vector3(); vB = new THREE.Vector3(); }
-    var w = window.innerWidth, h = window.innerHeight;
-    F.mesh.updateMatrixWorld();
-    vA.set(0, -F.len / 2, 0); F.mesh.localToWorld(vA); vA.project(F3.camera);
-    vB.set(0,  F.len / 2, 0); F.mesh.localToWorld(vB); vB.project(F3.camera);
-    var ax = (vA.x + 1) / 2 * w, ay = (1 - vA.y) / 2 * h;
-    var bx = (vB.x + 1) / 2 * w, by = (1 - vB.y) / 2 * h;
-    var mx = (ax + bx) / 2, my = (ay + by) / 2;
-    var ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
-    if (ang > 90) ang -= 180; else if (ang < -90) ang += 180;   // 글씨는 항상 바로 서게
-    var len = Math.hypot(bx - ax, by - ay);
-    F.link.style.width = len * 0.9 + "px";
-    F.link.style.transform = "translate(" + (mx - len * 0.45) + "px," + (my - 22) + "px) rotate(" + ang + "deg)";
-  }
-
-  function updateFeathers(t, now) {
-    // 대표 이미지로 넘어갈 때 모든 깃털(메뉴 깃털 포함)도 함께 사라짐
-    var fade = leaveAt ? smooth(leaveAt, leaveAt + 1600, t) : 0;
-
-    // 배경 대비 자동 조절 (배경이 바뀌면 같은 속도로 서서히 따라감)
-    var shown = document.body.classList.contains("shown");
-    if (shown && emisArt === null) emisArt = contrastFor(artLum());
-    var target = shown ? emisArt : contrastFor(pageLum());
-    emisNow += (target - emisNow) * 0.025;
-    F3.mats.forEach(function (m) { m.emissiveIntensity = emisNow; m.opacity = 1 - fade; });
-
-    F3.items.forEach(function (F) {
-      var ft = t - F.delay;
-      if (ft < 0 || fade >= 1) { F.mesh.visible = false; return; }
-      F.mesh.visible = true;
-
-      if (!F.settled) {
-        var p = Math.min(ft / F.D, 1);
-        var e = 1 - Math.pow(1 - p, 1.8);
-        var damp = Math.pow(1 - p, 1.3);
-        var ang = F.ph + ft * F.freq * 6.283;
-        var swing = Math.sin(ang), swingV = Math.cos(ang);
-
-        var px3 = F.landX + (F.x0 - F.landX) * (1 - e) + F.amp * swing * damp;
-        F.mesh.position.x = Math.min(Math.max(px3, F.minX), F.maxX);
-        F.curY = F.landY + (F.y0 - F.landY) * (1 - e) + Math.abs(swing) * 0.15 * damp;
-        F.mesh.position.z = F.z;
-
-        var k = smooth(0.55, 1, p);
-        F.mesh.rotation.set(
-          mix(F.pitch0 + 0.35 * swingV, F.restPitch, k),
-          mix(F.yaw0 + F.spin * ft, F.restYaw, k),
-          mix(F.roll0 + 0.75 * swing, F.restRoll, k)
-        );
-
-        var pos = F.mesh.geometry.attributes.position;
-        var arr = pos.array, b = F.base, hw = F.len * F.aspect / 2, hl = F.len / 2;
-        var bend = F.bend * (1 - 0.8 * k), flut = F.flut * (1 - k), cup = F.cup * (1 - 0.6 * k);
-        for (var i = 0; i < arr.length; i += 3) {
-          var xn = b[i] / hw, yn = b[i + 1] / hl;
-          arr[i + 2] =
-            cup * F.len * xn * xn +
-            bend * F.len * yn * yn +
-            flut * F.len * Math.sin(ft * 0.006 + yn * 3 + xn * 1.5) * (yn + 1) * 0.5;
-        }
-        pos.needsUpdate = true;
-        F.mesh.geometry.computeVertexNormals();
-        if (p >= 1) F.settled = true;
-      }
-
-      // 마우스 올림 / 누른 뒤 날아오름
-      F.hover += (F.hoverTo - F.hover) * 0.12;
-      var fly = F.flyAt ? smooth(0, 1, (now - F.flyAt) / 900) : 0;
-      F.mesh.position.y = F.curY + F.hover * 0.1 + fly * 1.2;
-
-      if (F.link && fade > 0 && F.link.classList.contains("on") && !F.flyAt) {
-        F.link.classList.remove("on"); F.link.tabIndex = -1;   // 글씨도 함께 사라짐
-      }
-      // 깃털이 모두 내려앉은 뒤, 메뉴 글씨가 CV → Artwork → Exhibition 순서로 하나씩 나타남
-      if (F.link && F.settled && fade === 0 && !F.link.classList.contains("on") &&
-          t >= F3.lastLand + LABEL_START + F.nav * LABEL_GAP) {
-        F.link.classList.add("on"); F.link.tabIndex = 0;
-      }
-      if (F.link && F.settled) placeLink(F);
-    });
-    // 뒤쪽 바닥 깃털 → 문구 뒤 레이어, 앞쪽 바닥 깃털 → 문구 앞 레이어
-    var src = F3.renderer.domElement;
-    F3.items.forEach(function (F) { F.vis = F.mesh.visible; });
-    [["back", F3.ctxBack], ["front", F3.ctxFront]].forEach(function (L) {
-      F3.items.forEach(function (F) { F.mesh.visible = F.vis && F.layer === L[0]; });
-      F3.renderer.render(F3.scene, F3.camera);
-      L[1].clearRect(0, 0, L[1].canvas.width, L[1].canvas.height);
-      L[1].drawImage(src, 0, 0, L[1].canvas.width, L[1].canvas.height);
-    });
-    F3.items.forEach(function (F) { F.mesh.visible = F.vis; });
-  }
-
-  /* 부드럽게 페이지 이동 */
-  var leaving = false;
-  function goTo(href) {
-    if (leaving) return;
-    leaving = true;
-    document.body.classList.add("navigating");
-    setTimeout(function () { location.href = href; }, 750);
-  }
-  window.addEventListener("pageshow", function (e) {
-    if (e.persisted) { leaving = false; document.body.classList.remove("navigating"); }
-  });
-
-  /* ════════════════ 재생 ════════════════ */
-  function play() {
-    timers.forEach(clearTimeout); timers = [];
-    cancelAnimationFrame(raf);
-    document.body.classList.add("reset");
-    document.body.classList.remove("ready", "leave", "shown", "text-in", "controls");
-    void document.body.offsetWidth;
-    document.body.classList.remove("reset");
-    title.innerHTML = "";
-
-    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var h = window.innerHeight;
-    var letters = [];
-
-    TEXT.split("").forEach(function (c) {
-      var s = document.createElement("span");
-      s.setAttribute("aria-hidden", "true");
-      if (c === " ") { s.className = "sp"; title.appendChild(s); return; }
-      s.className = "ch";
-      s.textContent = c;
-      title.appendChild(s);
-      // 글자마다 아주 조금씩 늦게 피어오르도록
-      s.style.transitionDelay = (letters.length * 0.07 + rand(0, 0.25)).toFixed(2) + "s";
-      letters.push(s);
-    });
-
-    if (reduce) {
-      document.body.classList.add("text-in", "ready", "leave", "shown", "controls");
-      return;
-    }
-
-    emisArt = null; leaveAt = 0;
-    if (!F3) F3 = initFeathers();
-    if (F3) spawnFeathers();
-
-    var t0 = performance.now();
-    function frame(now) {
-      var t = now - t0;
-      if (F3) updateFeathers(t, now);
-      if (!leaveAt || t < leaveAt + 1900) raf = requestAnimationFrame(frame);
-    }
-    raf = requestAnimationFrame(frame);
-
-    timers.push(setTimeout(function () { document.body.classList.add("text-in"); }, T_TEXT));
-    timers.push(setTimeout(function () { document.body.classList.add("ready"); }, T_READY));
-    // 깃털이 모두 내려앉은 뒤 메뉴 버튼과 replay가 함께 나타남
-    var landed = F3 ? F3.lastLand : 7400;
-    timers.push(setTimeout(function () { document.body.classList.add("controls"); }, landed + 300));
-    // 시작 후 15초: 타이틀·깃털이 사라지며 배경이 대표 사진으로 바뀜
-    var bgAt = BG_AT;
-    leaveAt = bgAt - 600;
-    timers.push(setTimeout(function () { document.body.classList.add("leave"); }, leaveAt));
-    timers.push(setTimeout(function () { document.body.classList.add("shown"); }, bgAt));
-  }
-
-  /* ── 메뉴 열기/닫기 ── */
-  var menuBtn = document.getElementById("menuBtn");
-  var menu = document.getElementById("menu");
-  function setMenu(open) {
-    document.body.classList.toggle("menu-open", open);
-    menuBtn.setAttribute("aria-expanded", open);
-    menuBtn.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
-    menu.setAttribute("aria-hidden", !open);
-  }
-  menuBtn.addEventListener("click", function () {
-    setMenu(!document.body.classList.contains("menu-open"));
-  });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
-  // 메뉴 화면의 링크도 부드럽게 이동
-  Array.prototype.forEach.call(menu.querySelectorAll("a"), function (a) {
-    a.addEventListener("click", function (e) { e.preventDefault(); goTo(a.href); });
-  });
-
-  document.getElementById("replay").addEventListener("click", play);
-  play();
-</script>
-</body>
-</html>
+        front: Math.random()
