@@ -29,7 +29,14 @@
     --font-title: "Inter", "Pretendard Variable", Pretendard, "Helvetica Neue", Arial, sans-serif;
     /* 본문: 고정폭 타자기풍 (영문 IBM Plex Mono, 한글 나눔고딕코딩) */
     --font: "IBM Plex Mono", "Nanum Gothic Coding", ui-monospace, Menlo, Consolas, monospace;
+
+    /* ── 이름 · 깃털 위치 (화면 위에서부터 %) ── */
+    --name-top: 81%;          /* PC: 아래쪽 */
+    --name-top-mobile: 50%;   /* 모바일: 가운데 */
     box-sizing: border-box;
+  }
+  @media (max-width: 600px) {
+    :root { --name-top: var(--name-top-mobile); }
   }
   html { height: 100%; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -99,9 +106,10 @@
     text-align: center;
     pointer-events: none;
   }
+  /* 이름(+깃털 바닥선) 세로 위치 — 깃털은 이름 밑선에 맞춰 내려앉으므로 같이 움직임 */
   .stage {
     position: absolute; left: 5%; right: 5%;
-    top: 50%;
+    top: var(--name-top);
   }
   .name {
     display: inline-block;
